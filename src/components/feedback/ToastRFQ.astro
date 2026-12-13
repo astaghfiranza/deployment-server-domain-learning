@@ -1,0 +1,30 @@
+---
+interface Props {
+  message: string;
+  actionLabel?: string;
+  class?: string;
+}
+
+const { message, actionLabel = 'Open RFQ', class: className = '' } = Astro.props;
+---
+
+<div
+  role="status"
+  class:list={[
+    'flex items-center justify-between gap-4 rounded-[8px] border border-[var(--color-primary)] bg-[var(--color-primary)] px-4 py-2.5 text-[13px] leading-[18px] text-white shadow-overlay',
+    className,
+  ]}
+>
+  <div class="flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-[var(--color-accent-green)] shrink-0" aria-hidden="true"></span>
+    <span>{message}</span>
+  </div>
+  {actionLabel && (
+    <button
+      type="button"
+      class="shrink-0 text-[12px] font-semibold text-[var(--color-accent-green)] hover:underline cursor-pointer"
+    >
+      {actionLabel}
+    </button>
+  )}
+</div>

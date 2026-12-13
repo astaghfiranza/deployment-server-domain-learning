@@ -1,0 +1,48 @@
+---
+import type { Locale } from '../../../types/domain';
+import { getDictionary } from '../../../i18n/utils';
+import Badge from '../../ui/Badge.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const overview = t.about.overview;
+---
+
+<section class="bg-white py-12 md:py-16">
+  <div class="container-arunika grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <div class="lg:col-span-7 flex flex-col gap-4">
+      <p class="text-[12px] leading-[16px] font-semibold tracking-[0.08em] text-[var(--color-accent-blue)]">
+        {overview.eyebrow}
+      </p>
+      <h1 class="type-h1 text-[var(--color-primary)]">
+        {overview.headline}
+      </h1>
+      <p class="text-[15px] leading-[24px] text-[var(--color-body-text)]">
+        {overview.body1}
+      </p>
+      <p class="text-[14px] leading-[22px] text-[var(--color-muted-text)]">
+        {overview.body2}
+      </p>
+    </div>
+
+    <div class="lg:col-span-5">
+      <div class="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden">
+        <img
+          src="/images/hero-facility.jpg"
+          alt={overview.facilityAlt}
+          class="w-full aspect-[16/9] object-cover"
+        />
+        <div class="flex items-center justify-between gap-3 px-4 py-3 border-t border-[var(--color-border)] bg-white">
+          <span class="font-mono-tech text-[11px] leading-[16px] font-medium text-[var(--color-muted-text)]">
+            {overview.mediaCaption}
+          </span>
+          <Badge tone="success">{overview.mediaBadge}</Badge>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,88 @@
+---
+import type { Locale } from '../../../types/domain';
+import { getDictionary, localePath } from '../../../i18n/utils';
+import Button from '../../ui/Button.astro';
+import WhatsAppButton from '../../ui/WhatsAppButton.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const hero = t.home.hero;
+---
+
+<section class="relative overflow-hidden bg-[var(--color-primary)] text-white">
+  <img
+    src="/images/hero-facility.jpg"
+    alt={hero.mobileCaption}
+    class="absolute inset-0 h-full w-full object-cover object-center opacity-45"
+  />
+  <div
+    class="absolute inset-0"
+    style="background: linear-gradient(105deg, rgba(15, 23, 42, 0.94) 0%, rgba(15, 76, 129, 0.84) 58%, rgba(15, 23, 42, 0.78) 100%);"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative container-arunika py-14 md:py-20 lg:min-h-[560px] flex items-center">
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-8 flex flex-col gap-5">
+        <p class="text-[12px] leading-[16px] font-semibold tracking-[0.08em] text-[#93C5FD]">
+          {hero.eyebrow}
+        </p>
+
+        <h1 class="type-display text-white max-w-[820px]">
+          {hero.headline}
+        </h1>
+
+        <p class="text-[15px] md:text-[16px] leading-[24px] text-slate-200 max-w-[740px]">
+          {hero.subcopy}
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+          <WhatsAppButton label={t.nav.requestQuoteWa} variant="primary" />
+          <Button
+            variant="outline"
+            href={localePath(locale, '/products')}
+            class="!bg-white/10 !text-white !border-white/30 hover:!bg-white/20"
+          >
+            {hero.secondaryCta}
+          </Button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 sm:gap-8 pt-4 border-t border-white/15 max-w-[540px]">
+          {hero.trustMetrics.map((metric) => (
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono-tech text-[14px] md:text-[16px] leading-[22px] font-semibold text-white">
+                {metric.val}
+              </span>
+              <span class="text-[11px] md:text-[12px] leading-[16px] text-slate-300">
+                {metric.sub}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 flex lg:justify-end">
+        <div class="w-full lg:max-w-[380px] rounded-[8px] border border-white/20 bg-slate-900/75 backdrop-blur-sm p-6 md:p-7 flex flex-col gap-3.5">
+          <p class="font-mono-tech text-[11px] leading-[16px] font-semibold tracking-[0.08em] text-[var(--color-accent-green)]">
+            {hero.highlightEyebrow}
+          </p>
+          <h2 class="text-[18px] leading-[26px] font-semibold text-white">
+            {hero.highlightTitle}
+          </h2>
+          <ul class="flex flex-col gap-2.5 text-[13px] leading-[20px] text-slate-200">
+            {hero.highlightItems.map((item) => (
+              <li class="flex items-start gap-2">
+                <span class="text-[var(--color-accent-green)] font-bold" aria-hidden="true">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

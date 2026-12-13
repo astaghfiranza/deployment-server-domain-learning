@@ -1,0 +1,62 @@
+---
+import type { Locale } from '../../../types/domain';
+import { coreCategories } from '../../../data/company';
+import { getDictionary, localePath } from '../../../i18n/utils';
+import Button from '../../ui/Button.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const section = t.home.categories;
+---
+
+<section class="bg-white py-14 md:py-20">
+  <div class="container-arunika flex flex-col gap-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="flex flex-col gap-1.5">
+        <p class="text-[12px] leading-[16px] font-semibold tracking-[0.08em] text-[var(--color-accent-blue)]">
+          {section.eyebrow}
+        </p>
+        <h2 class="type-h2 text-[var(--color-primary)]">{section.title}</h2>
+      </div>
+      <Button variant="outline" href={localePath(locale, '/products')} class="self-start sm:self-auto">
+        {section.viewAll}
+      </Button>
+    </div>
+
+    <div class="flex flex-col gap-5">
+      {coreCategories.map((cat) => (
+        <article class="rounded-[8px] border border-[var(--color-border)] bg-white overflow-hidden flex flex-col md:flex-row">
+          <div class="w-full md:w-[320px] shrink-0 bg-[var(--color-surface)]">
+            <img
+              src={cat.imagePath}
+              alt={cat.title[locale]}
+              class="w-full aspect-[4/3] md:h-full md:aspect-auto object-cover"
+              loading="lazy"
+            />
+          </div>
+          <div class="flex-1 p-6 md:p-7 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-2">
+              <h3 class="type-h3 text-[var(--color-primary)]">{cat.title[locale]}</h3>
+              <p class="text-[14px] leading-[22px] text-[var(--color-body-text)] max-w-[760px]">
+                {cat.description[locale]}
+              </p>
+            </div>
+            <div>
+              <Button
+                variant="link"
+                href={`${localePath(locale, '/products')}?category=${cat.id}`}
+                class="!px-0"
+              >
+                {cat.ctaLabel[locale]}
+              </Button>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

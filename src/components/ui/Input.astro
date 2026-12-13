@@ -1,0 +1,82 @@
+---
+interface Props {
+  id: string;
+  name?: string;
+  label: string;
+  type?: 'text' | 'email' | 'search' | 'tel';
+  placeholder?: string;
+  value?: string;
+  state?: 'default' | 'focus' | 'error' | 'disabled' | 'success';
+  helperText?: string;
+  required?: boolean;
+  monospace?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  name = id,
+  label,
+  type = 'text',
+  placeholder = '',
+  value = '',
+  state = 'default',
+  helperText,
+  required = false,
+  monospace = false,
+  class: className = '',
+} = Astro.props;
+
+const isDisabled = state === 'disabled';
+
+const boxClasses: Record<NonNullable<Props['state']>, string> = {
+  default:
+    'border-[var(--color-border)] bg-white text-[var(--color-primary)] focus:border-[var(--color-accent-blue)] focus:ring-2 focus:ring-[var(--color-corporate-blue-tint)]',
+  focus:
+    'border-[var(--color-accent-blue)] bg-white text-[var(--color-primary)] ring-2 ring-[var(--color-corporate-blue-tint)]',
+  error:
+    'border-[var(--color-danger)] bg-white text-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-danger-bg)]',
+  disabled:
+    'border-[var(--color-border)] bg-[var(--color-surface-alt)] text-[var(--color-muted-text)] cursor-not-allowed',
+  success:
+    'border-[var(--color-success)] bg-white text-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-success-bg)]',
+};
+
+const helperColors: Record<NonNullable<Props['state']>, string> = {
+  default: 'text-[var(--color-muted-text)]',
+  focus: 'text-[var(--color-accent-blue)]',
+  error: 'text-[var(--color-danger)]',
+  disabled: 'text-[var(--color-muted-text)]',
+  success: 'text-[var(--color-success)]',
+};
+---
+
+<div class:list={['flex flex-col gap-1.5', className]}>
+  <label
+    for={id}
+    class="text-[12px] leading-[16px] font-medium text-[var(--color-primary)]"
+  >
+    {label}
+    {required && <span class="text-[var(--color-danger)] ml-0.5">*</span>}
+  </label>
+  <input
+    id={id}
+    name={name}
+    type={type}
+    value={value}
+    placeholder={placeholder}
+    disabled={isDisabled}
+    required={required}
+    aria-invalid={state === 'error' ? 'true' : undefined}
+    class:list={[
+      'w-full min-h-[43px] rounded-[4px] border px-3 py-2 text-[14px] leading-[20px] outline-none transition duration-150 placeholder:text-[var(--color-muted-text)]',
+      monospace ? 'font-mono-tech text-[13px]' : '',
+      boxClasses[state],
+    ]}
+  />
+  {helperText && (
+    <p class:list={['text-[12px] leading-[16px]', helperColors[state]]}>
+      {helperText}
+    </p>
+  )}
+</div>

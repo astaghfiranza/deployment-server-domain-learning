@@ -1,0 +1,51 @@
+---
+import type { Locale } from '../../../types/domain';
+import { technicalDocuments } from '../../../data/company';
+import { getDictionary } from '../../../i18n/utils';
+import Badge from '../../ui/Badge.astro';
+import IndustrialIcon from '../../icons/IndustrialIcon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const section = t.home.docs;
+---
+
+<section
+  id="technical-docs"
+  class="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-14 md:py-16 scroll-mt-[72px]"
+>
+  <div class="container-arunika flex flex-col gap-8">
+    <div class="flex flex-col gap-1.5">
+      <p class="text-[12px] leading-[16px] font-semibold tracking-[0.08em] text-[var(--color-accent-blue)]">
+        {section.eyebrow}
+      </p>
+      <h2 class="type-h2 text-[var(--color-primary)]">{section.title}</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {technicalDocuments.map((doc) => (
+        <article class="rounded-[8px] border border-[var(--color-border)] bg-white p-6 flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <Badge tone="category">{doc.badge}</Badge>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-[6px] bg-[var(--color-surface)] border border-[var(--color-border)]">
+                <IndustrialIcon name={doc.icon} size={18} />
+              </span>
+            </div>
+            <h3 class="type-h3 text-[var(--color-primary)]">{doc.title[locale]}</h3>
+            <p class="text-[14px] leading-[22px] text-[var(--color-body-text)]">
+              {doc.description[locale]}
+            </p>
+          </div>
+          <p class="font-mono-tech text-[12px] leading-[16px] text-[var(--color-muted-text)] pt-3 border-t border-[var(--color-border)]">
+            {doc.metaPlaceholder}
+          </p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

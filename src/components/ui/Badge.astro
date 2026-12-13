@@ -1,0 +1,33 @@
+---
+import type { SafetyTone } from '../../types/domain';
+
+interface Props {
+  tone?: SafetyTone | 'category';
+  class?: string;
+}
+
+const { tone = 'neutral', class: className = '' } = Astro.props;
+
+const toneClasses: Record<NonNullable<Props['tone']>, string> = {
+  success:
+    'bg-[var(--color-success-bg)] text-[var(--color-success)] border border-emerald-200',
+  warning:
+    'bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-amber-200',
+  danger:
+    'bg-[var(--color-danger-bg)] text-[var(--color-danger)] border border-red-200',
+  category:
+    'bg-[var(--color-info-bg)] text-[var(--color-accent-blue)] border border-[var(--color-corporate-blue-tint)]',
+  neutral:
+    'bg-[var(--color-surface-alt)] text-[var(--color-body-text)] border border-[var(--color-border)]',
+};
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-0.5 text-[12px] leading-[16px] font-medium whitespace-nowrap',
+    toneClasses[tone],
+    className,
+  ]}
+>
+  <slot />
+</span>

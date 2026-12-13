@@ -1,0 +1,117 @@
+---
+import type { Locale } from '../../types/domain';
+import { getDictionary, localePath, switchLocalePath } from '../../i18n/utils';
+import BrandLogo from '../icons/BrandLogo.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+
+interface Props {
+  locale: Locale;
+  activeNav?: 'home' | 'products' | 'industries' | 'about';
+  currentPath: string;
+}
+
+const { locale, activeNav = 'home', currentPath } = Astro.props;
+const t = getDictionary(locale);
+
+const navItems = [
+  { key: 'home' as const, label: t.nav.home, href: localePath(locale, '/') },
+  { key: 'products' as const, label: t.nav.products, href: localePath(locale, '/products') },
+  {
+    key: 'industries' as const,
+    label: t.nav.industries,
+    href: `${localePath(locale, '/')}#industries`,
+  },
+  { key: 'about' as const, label: t.nav.about, href: localePath(locale, '/about') },
+];
+
+const enHref = switchLocalePath(currentPath, 'en');
+const idHref = switchLocalePath(currentPath, 'id');
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-[var(--color-border)] bg-white/95 backdrop-blur-sm">
+  <div class="container-arunika flex h-[68px] md:h-[72px] items-center justify-between gap-4">
+    <a
+      href={localePath(locale, '/')}
+      class="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-blue)] rounded-[4px]"
+    >
+      <BrandLogo variant="horizontal" />
+    </a>
+
+    <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-7">
+      {navItems.map((item) => {
+        const isActive = item.key === activeNav;
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class:list={[
+              'text-[14px] leading-[20px] font-medium transition-colors whitespace-nowrap py-1',
+              isActive
+                ? 'text-[var(--color-accent-blue)] font-semibold'
+                : 'text-[var(--color-body-text)] hover:text-[var(--color-primary)]',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="hidden lg:flex items-center gap-4">
+      <div
+        class="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1.5 text-[12px] leading-[16px] font-medium"
+        aria-label="Language Switcher"
+      >
+        <a
+          href={enHref}
+          hreflang="en"
+          aria-current={locale === 'en' ? 'true' : undefined}
+          class:list={[
+            'px-1 rounded transition-colors',
+            locale === 'en'
+              ? 'text-[var(--color-accent-blue)] font-semibold'
+              : 'text-[var(--color-muted-text)] hover:text-[var(--color-primary)]',
+          ]}
+        >
+          EN
+        </a>
+        <span class="text-slate-300" aria-hidden="true">/</span>
+        <a
+          href={idHref}
+          hreflang="id"
+          aria-current={locale === 'id' ? 'true' : undefined}
+          class:list={[
+            'px-1 rounded transition-colors',
+            locale === 'id'
+              ? 'text-[var(--color-accent-blue)] font-semibold'
+              : 'text-[var(--color-muted-text)] hover:text-[var(--color-primary)]',
+          ]}
+        >
+          ID
+        </a>
+      </div>
+
+      <WhatsAppButton label={t.nav.contactWa} variant="primary" />
+    </div>
+
+    <div class="flex lg:hidden items-center gap-2">
+      <button
+        type="button"
+        id="mobile-menu-open"
+        aria-label={t.nav.openMenuAria}
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-[8px] border border-[var(--color-border)] bg-white text-[var(--color-primary)] hover:bg-[var(--color-surface)] cursor-pointer"
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M3 5.5H17M3 10H17M3 14.5H17"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>

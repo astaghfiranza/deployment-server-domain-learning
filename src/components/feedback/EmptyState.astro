@@ -1,0 +1,35 @@
+---
+import Button from '../ui/Button.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  resetLabel?: string;
+  inquiryLabel?: string;
+  inquiryHref?: string;
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  resetLabel = 'Reset All Filters',
+  inquiryLabel = 'Submit Sourcing Inquiry',
+  inquiryHref,
+  class: className = '',
+} = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-col items-start gap-3 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6',
+    className,
+  ]}
+>
+  <h3 class="text-[16px] leading-[22px] font-semibold text-[var(--color-primary)]">{title}</h3>
+  <p class="text-[14px] leading-[20px] text-[var(--color-muted-text)] max-w-[540px]">{description}</p>
+  <div class="flex flex-wrap items-center gap-3 pt-1">
+    <Button variant="primary">{resetLabel}</Button>
+    <Button variant="outline" href={inquiryHref}>{inquiryLabel}</Button>
+  </div>
+</div>

@@ -1,0 +1,54 @@
+---
+import type { Locale } from '../../types/domain';
+import { companyConfig } from '../../config/company';
+import { distributionCards, qualitySafetyCards } from '../../data/company';
+import { getDictionary } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AboutOverviewHero from '../sections/about/AboutOverviewHero.astro';
+import VisionMissionCard from '../sections/about/VisionMissionCard.astro';
+import DirectorQuoteCard from '../sections/about/DirectorQuoteCard.astro';
+import FeatureGridSection from '../sections/FeatureGridSection.astro';
+import ConversionCTABand from '../sections/ConversionCTABand.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const ctaBody = t.about.cta.bodyTemplate.replace('{whatsapp}', companyConfig.whatsappDisplay);
+---
+
+<BaseLayout
+  title={t.pages.aboutTitle}
+  description={t.pages.homeDesc}
+  locale={locale}
+  activeNav="about"
+  footerVariant="full"
+>
+  <AboutOverviewHero locale={locale} />
+  <VisionMissionCard locale={locale} />
+  <DirectorQuoteCard locale={locale} />
+  <FeatureGridSection
+    locale={locale}
+    eyebrow={t.about.quality.eyebrow}
+    title={t.about.quality.title}
+    cards={qualitySafetyCards}
+    surface="slate"
+  />
+  <FeatureGridSection
+    locale={locale}
+    eyebrow={t.about.distribution.eyebrow}
+    title={t.about.distribution.title}
+    cards={distributionCards}
+    surface="white"
+  />
+  <ConversionCTABand
+    locale={locale}
+    eyebrow={t.about.cta.eyebrow}
+    title={t.about.cta.title}
+    body={ctaBody}
+    whatsappLabel={t.about.cta.whatsappLabel}
+    catalogLabel={t.about.cta.catalogLabel}
+  />
+</BaseLayout>

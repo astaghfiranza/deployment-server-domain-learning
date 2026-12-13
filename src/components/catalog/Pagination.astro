@@ -1,0 +1,52 @@
+---
+interface Props {
+  currentPage?: number;
+  totalPages?: number;
+  prevLabel?: string;
+  nextLabel?: string;
+  class?: string;
+}
+
+const {
+  currentPage = 1,
+  totalPages = 3,
+  prevLabel = 'Previous',
+  nextLabel = 'Next',
+  class: className = '',
+} = Astro.props;
+
+const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+---
+
+<nav aria-label="Pagination" class:list={['inline-flex items-center gap-1.5', className]}>
+  <button
+    type="button"
+    disabled={currentPage <= 1}
+    class="rounded-[4px] border border-[var(--color-border)] bg-white px-3 py-1.5 text-[12px] leading-[16px] font-medium text-[var(--color-body-text)] hover:bg-[var(--color-surface)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+  >
+    {prevLabel}
+  </button>
+
+  {pages.map((p) => (
+    <button
+      type="button"
+      aria-current={p === currentPage ? 'page' : undefined}
+      class:list={[
+        'min-w-[32px] h-[32px] rounded-[4px] border px-2 text-[12px] font-medium transition-colors cursor-pointer',
+        p === currentPage
+          ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+          : 'border-[var(--color-border)] bg-white text-[var(--color-body-text)] hover:bg-[var(--color-surface)]',
+      ]}
+    >
+      {p}
+    </button>
+  ))}
+
+  <button
+    type="button"
+    disabled={currentPage >= totalPages}
+    class="rounded-[4px] border border-[var(--color-border)] bg-white px-3 py-1.5 text-[12px] leading-[16px] font-medium text-[var(--color-body-text)] hover:bg-[var(--color-surface)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+  >
+    {nextLabel}
+  </button>
+</nav>

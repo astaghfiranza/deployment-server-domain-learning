@@ -1,0 +1,815 @@
+---
+import type { Locale, ProductCategoryId } from '../../types/domain';
+import { buildWhatsAppUrl, companyConfig } from '../../config/company';
+import { demoProducts } from '../../data/products';
+import { getDictionary, localePath } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../catalog/Breadcrumb.astro';
+import Badge from '../ui/Badge.astro';
+import SpecTag from '../ui/SpecTag.astro';
+import Button from '../ui/Button.astro';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+import IndustrialIcon from '../icons/IndustrialIcon.astro';
+import SearchField from '../catalog/SearchField.astro';
+import ViewSwitcher from '../catalog/ViewSwitcher.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const c = t.catalog;
+
+const breadcrumbItems = [
+  { label: t.nav.home, href: localePath(locale, '/') },
+  { label: t.nav.products, href: localePath(locale, '/products') },
+  { label: c.breadcrumbCurrent },
+];
+
+const categoryFilters: { id: 'all' | ProductCategoryId; label: string }[] = [
+  { id: 'all', label: c.categoryAll },
+  { id: 'catalysts', label: c.categoryLabels.catalysts },
+  { id: 'adsorbents', label: c.categoryLabels.adsorbents },
+  { id: 'specialty', label: c.categoryLabels.specialty },
+];
+
+const packagingOptions = [
+  'Steel / HDPE Drum',
+  'Jumbo Bag (FIBC)',
+  '25 kg Sack',
+  '1000 L IBC Tank',
+  'Steel Drum',
+  'HDPE Drum',
+];
+
+const customSourcingWaMessage =
+  locale === 'id'
+    ? 'Halo PT Arunika Chemical Trading, saya ingin mengajukan permintaan sourcing bahan kimia khusus.'
+    : 'Hello PT Arunika Chemical Trading, I would like to submit a custom chemical sourcing inquiry.';
+
+function buildProductWaUrl(name: string, code: string, cas: string): string {
+  const msg =
+    locale === 'id'
+      ? `Halo PT Arunika Chemical Trading, saya ingin meminta penawaran untuk ${name} (${code}, CAS ${cas}).`
+      : `Hello PT Arunika Chemical Trading, I would like to request a quote for ${name} (${code}, CAS ${cas}).`;
+  return buildWhatsAppUrl(msg);
+}
+---
+
+<BaseLayout
+  title={t.pages.productsTitle}
+  description={t.pages.homeDesc}
+  locale={locale}
+  activeNav="products"
+  footerVariant="compact"
+>
+  <!-- Catalog Header & Packaging / Compliance Strip -->
+  <section class="border-b border-[var(--color-border)] bg-[var(--color-surface)] py-8">
+    <div class="container-arunika flex flex-col gap-5">
+      <Breadcrumb items={breadcrumbItems} />
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <h1 class="type-h1 text-[var(--color-primary)]">{c.title}</h1>
+        <Badge tone="warning" class="self-start md:self-auto">
+          {t.common.demoNotice}
+        </Badge>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        {c.complianceStrip.map((pill) => (
+          <div class="inline-flex items-center gap-2 rounded-[4px] border border-[var(--color-border)] bg-white px-3 py-2 text-[12px] leading-[16px] font-medium text-[var(--color-primary)]">
+            <IndustrialIcon name={pill.icon} size={16} />
+            <span>{pill.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Search, Filters & Main Catalog Workspace -->
+  <section
+    id="catalog-workspace"
+    class="container-arunika py-8 md:py-10 flex flex-col gap-6"
+    data-total-demo-items={companyConfig.totalDemoCatalogCount}
+    data-summary-template={c.resultsSummaryTemplate}
+    data-page-template={c.pageInfoTemplate}
+  >
+    <!-- Search & Filter Controls -->
+    <div class="rounded-[8px] border border-[var(--color-border)] bg-white p-4 md:p-5 flex flex-col gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <div class="lg:col-span-6">
+          <SearchField
+            id="catalog-search-input"
+            placeholder={c.searchPlaceholder}
+            hint={c.searchHint}
+          />
+        </div>
+
+        <div class="lg:col-span-3">
+          <select
+            id="catalog-packaging-select"
+            aria-label={c.packagingAll}
+            class="w-full min-h-[48px] rounded-[8px] border border-[var(--color-border)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--color-primary)] outline-none focus:border-[var(--color-accent-blue)] cursor-pointer"
+          >
+            <option value="all">{c.packagingAll}</option>
+            {packagingOptions.map((pkg) => (
+              <option value={pkg}>{pkg}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="lg:col-span-3">
+          <select
+            id="catalog-sort-select"
+            aria-label={c.sortLabel}
+            class="w-full min-h-[48px] rounded-[8px] border border-[var(--color-border)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--color-primary)] outline-none focus:border-[var(--color-accent-blue)] cursor-pointer"
+          >
+            <option value="default">{c.sortLabel} {c.sortRelevance}</option>
+            <option value="name-asc">{c.sortLabel} {c.sortNameAsc}</option>
+            <option value="code-asc">{c.sortLabel} {c.sortCodeAsc}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1 border-t border-[var(--color-border)]">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Product Categories">
+          {categoryFilters.map((cat) => (
+            <button
+              type="button"
+              data-category-btn={cat.id}
+              aria-pressed={cat.id === 'all' ? 'true' : 'false'}
+              class:list={[
+                'rounded-[4px] border px-3 py-1.5 text-[12px] leading-[16px] font-medium transition-colors cursor-pointer',
+                cat.id === 'all'
+                  ? 'border-[var(--color-accent-blue)] bg-[var(--color-accent-blue)] text-white'
+                  : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-body-text)] hover:border-slate-300',
+              ]}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex items-center justify-between md:justify-end gap-3">
+          <span
+            id="catalog-results-count"
+            class="text-[13px] leading-[18px] font-medium text-[var(--color-muted-text)]"
+          >
+            {c.resultsSummaryTemplate
+              .replace('{shown}', String(demoProducts.length))
+              .replace('{total}', String(companyConfig.totalDemoCatalogCount))}
+          </span>
+          <ViewSwitcher
+            activeView="card"
+            cardLabel={t.common.cardView}
+            tableLabel={t.common.tableView}
+          />
+        </div>
+      </div>
+
+      <!-- Active Filter Chips Row -->
+      <div id="active-filter-chips" class="hidden flex-wrap items-center gap-2 pt-1"></div>
+    </div>
+
+    <!-- Card View (Default) -->
+    <div
+      id="catalog-card-view"
+      class="grid grid-cols-1 lg:grid-cols-2 gap-6"
+    >
+      {demoProducts.map((product, index) => {
+        const detailHref = localePath(locale, `/products/${product.code}`);
+        const searchIndex = [
+          product.name.en,
+          product.name.id,
+          product.code,
+          product.casNumber,
+          product.chemicalFormula,
+          product.category,
+          product.categoryLabel.en,
+          product.categoryLabel.id,
+          product.summary.en,
+          product.summary.id,
+          product.packaging.join(' '),
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return (
+          <article
+            data-product-item
+            data-default-order={index}
+            data-code={product.code}
+            data-name={product.name[locale]}
+            data-category={product.category}
+            data-packaging={product.packaging.join('|')}
+            data-search={searchIndex}
+            class="rounded-[8px] border border-[var(--color-border)] bg-white overflow-hidden flex flex-col sm:flex-row hover:border-slate-300 transition-colors"
+          >
+            <a href={detailHref} class="w-full sm:w-[230px] xl:w-[260px] shrink-0 bg-[var(--color-surface)] block">
+              <img
+                src={product.mediaPath}
+                alt={product.name[locale]}
+                class="w-full aspect-[4/3] sm:h-full sm:aspect-auto object-cover"
+                loading="lazy"
+              />
+            </a>
+
+            <div class="flex-1 p-5 flex flex-col justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <SpecTag variant="code">{product.code}</SpecTag>
+                  <SpecTag variant="cas">CAS {product.casNumber}</SpecTag>
+                  <Badge tone={product.classificationTone}>{product.classification}</Badge>
+                </div>
+
+                <h2 class="text-[17px] leading-[24px] font-semibold text-[var(--color-primary)]">
+                  <a href={detailHref} class="hover:text-[var(--color-accent-blue)] transition-colors">
+                    {product.name[locale]}
+                  </a>
+                </h2>
+
+                <p class="text-[13px] leading-[20px] text-[var(--color-body-text)] line-clamp-3">
+                  {product.summary[locale]}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-[var(--color-border)]">
+                <Button variant="link" href={detailHref} class="!px-0">
+                  {t.common.learnMore}
+                </Button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Table View (Desktop Table + Mobile Adaptive Rows, Single-Channel WhatsApp) -->
+    <div id="catalog-table-view" class="hidden flex-col gap-4">
+      <!-- Desktop 8-Column Procurement Comparison Table -->
+      <div class="hidden md:block overflow-x-auto rounded-[8px] border border-[var(--color-border)] bg-white">
+        <table class="w-full border-collapse text-left text-[13px]">
+          <thead>
+            <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[11px] font-semibold tracking-[0.06em] text-[var(--color-muted-text)]">
+              <th class="px-4 py-3">{c.tableHeaders.code}</th>
+              <th class="px-4 py-3">{c.tableHeaders.name}</th>
+              <th class="px-4 py-3">{c.tableHeaders.category}</th>
+              <th class="px-4 py-3">{c.tableHeaders.cas}</th>
+              <th class="px-4 py-3">{c.tableHeaders.form}</th>
+              <th class="px-4 py-3">{c.tableHeaders.packaging}</th>
+              <th class="px-4 py-3">{c.tableHeaders.classification}</th>
+              <th class="px-4 py-3 text-right">{c.tableHeaders.action}</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-table-body" class="divide-y divide-[var(--color-border)]">
+            {demoProducts.map((product, index) => {
+              const detailHref = localePath(locale, `/products/${product.code}`);
+              const waHref = buildProductWaUrl(product.name[locale], product.code, product.casNumber);
+              const searchIndex = [
+                product.name.en,
+                product.name.id,
+                product.code,
+                product.casNumber,
+                product.chemicalFormula,
+                product.category,
+                product.packaging.join(' '),
+              ]
+                .join(' ')
+                .toLowerCase();
+
+              return (
+                <tr
+                  data-product-row
+                  data-default-order={index}
+                  data-code={product.code}
+                  data-name={product.name[locale]}
+                  data-category={product.category}
+                  data-packaging={product.packaging.join('|')}
+                  data-search={searchIndex}
+                  class="hover:bg-[var(--color-surface)] transition-colors"
+                >
+                  <td class="px-4 py-3.5 font-mono-tech font-medium text-[var(--color-accent-blue)] whitespace-nowrap">
+                    {product.code}
+                  </td>
+                  <td class="px-4 py-3.5 font-semibold text-[var(--color-primary)]">
+                    <a href={detailHref} class="hover:text-[var(--color-accent-blue)] transition-colors">
+                      {product.name[locale]}
+                    </a>
+                  </td>
+                  <td class="px-4 py-3.5 text-[var(--color-body-text)] whitespace-nowrap">
+                    {product.categoryLabel[locale]}
+                  </td>
+                  <td class="px-4 py-3.5 font-mono-tech text-[var(--color-primary)] whitespace-nowrap">
+                    {product.casNumber}
+                  </td>
+                  <td class="px-4 py-3.5 text-[var(--color-body-text)] whitespace-nowrap">
+                    {product.form[locale]}
+                  </td>
+                  <td class="px-4 py-3.5 text-[var(--color-body-text)]">
+                    {product.packaging.join(', ')}
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <Badge tone={product.classificationTone}>{product.classification}</Badge>
+                  </td>
+                  <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2">
+                      <a
+                        href={detailHref}
+                        class="text-[12px] font-medium text-[var(--color-accent-blue)] hover:underline"
+                      >
+                        {c.viewLink}
+                      </a>
+                      <a
+                        href={waHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center rounded-[4px] bg-[var(--color-whatsapp-green)] hover:bg-[var(--color-whatsapp-green-hover)] px-2.5 py-1 text-[11px] font-medium text-white transition-colors"
+                      >
+                        WhatsApp
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Adaptive Comparison Rows (< 768px) -->
+      <div id="catalog-mobile-rows" class="flex flex-col gap-3 md:hidden">
+        {demoProducts.map((product, index) => {
+          const detailHref = localePath(locale, `/products/${product.code}`);
+          const waHref = buildProductWaUrl(product.name[locale], product.code, product.casNumber);
+          const searchIndex = [
+            product.name.en,
+            product.name.id,
+            product.code,
+            product.casNumber,
+            product.chemicalFormula,
+            product.category,
+            product.packaging.join(' '),
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            <article
+              data-product-mobile-row
+              data-default-order={index}
+              data-code={product.code}
+              data-name={product.name[locale]}
+              data-category={product.category}
+              data-packaging={product.packaging.join('|')}
+              data-search={searchIndex}
+              class="rounded-[8px] border border-[var(--color-border)] bg-white p-4 flex flex-col gap-2.5"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono-tech text-[11px] font-medium text-[var(--color-accent-blue)]">
+                  {product.code} · CAS {product.casNumber}
+                </span>
+                <Badge tone={product.classificationTone}>{product.classification}</Badge>
+              </div>
+              <h2 class="text-[15px] leading-[21px] font-semibold text-[var(--color-primary)]">
+                {product.name[locale]}
+              </h2>
+              <p class="text-[12px] leading-[18px] text-[var(--color-muted-text)]">
+                {product.categoryLabel[locale]} | {product.form[locale]} | {product.packaging.join(', ')}
+              </p>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <Button variant="outline" href={detailHref} class="!min-h-[40px] !px-3 !text-[12px]">
+                  {t.common.viewDetails}
+                </Button>
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center min-h-[40px] rounded-[8px] bg-[var(--color-whatsapp-green)] hover:bg-[var(--color-whatsapp-green-hover)] px-3 text-[12px] font-medium text-white transition-colors"
+                >
+                  {t.common.quoteWa}
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+
+    <!-- Pending Slots State for Pages 2-3 (18 demo total scope without fabricating specs) -->
+    <div
+      id="catalog-pending-page-state"
+      class="hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-8 flex-col items-start gap-3"
+    >
+      <Badge tone="warning">{t.common.demoNotice}</Badge>
+      <h2 class="type-h3 text-[var(--color-primary)]">{c.pendingSlotTitle}</h2>
+      <p class="text-[14px] leading-[22px] text-[var(--color-body-text)] max-w-[680px]">
+        {c.pendingSlotDesc}
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <button
+          type="button"
+          id="catalog-back-page-1"
+          class="rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] px-4 py-2 text-[13px] font-medium text-white cursor-pointer"
+        >
+          {c.pendingSlotAction}
+        </button>
+        <WhatsAppButton
+          label={t.common.submitInquiry}
+          variant="primary"
+          message={customSourcingWaMessage}
+        />
+      </div>
+    </div>
+
+    <!-- Empty State (Zero Search / Filter Matches) -->
+    <div
+      id="catalog-empty-state"
+      class="hidden rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:p-8 flex-col items-start gap-3"
+    >
+      <h2 class="type-h3 text-[var(--color-primary)]">{c.emptyTitle}</h2>
+      <p class="text-[14px] leading-[22px] text-[var(--color-muted-text)] max-w-[580px]">
+        {c.emptyDesc}
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <button
+          type="button"
+          id="catalog-reset-filters"
+          class="rounded-[8px] bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] px-4 py-2 text-[13px] font-medium text-white cursor-pointer"
+        >
+          {t.common.resetFilters}
+        </button>
+        <WhatsAppButton
+          label={t.common.submitInquiry}
+          variant="primary"
+          message={customSourcingWaMessage}
+        />
+      </div>
+    </div>
+
+    <!-- Pagination Bar -->
+    <div
+      id="catalog-pagination-bar"
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--color-border)] pt-5"
+    >
+      <p id="catalog-page-info" class="text-[12px] leading-[16px] font-medium text-[var(--color-muted-text)]">
+        {c.pageInfoTemplate
+          .replace('{page}', '1')
+          .replace('{totalPages}', '3')
+          .replace('{totalItems}', String(companyConfig.totalDemoCatalogCount))}
+      </p>
+
+      <nav aria-label="Pagination" class="inline-flex items-center gap-1.5">
+        <button
+          type="button"
+          data-page-action="prev"
+          disabled
+          class="rounded-[4px] border border-[var(--color-border)] bg-white px-3 py-1.5 text-[12px] font-medium text-[var(--color-body-text)] hover:bg-[var(--color-surface)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {c.prevLabel}
+        </button>
+        {[1, 2, 3].map((p) => (
+          <button
+            type="button"
+            data-page-num={p}
+            aria-current={p === 1 ? 'page' : undefined}
+            class:list={[
+              'min-w-[32px] h-[32px] rounded-[4px] border px-2 text-[12px] font-medium transition-colors cursor-pointer',
+              p === 1
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+                : 'border-[var(--color-border)] bg-white text-[var(--color-body-text)] hover:bg-[var(--color-surface)]',
+            ]}
+          >
+            {p}
+          </button>
+        ))}
+        <button
+          type="button"
+          data-page-action="next"
+          class="rounded-[4px] border border-[var(--color-border)] bg-white px-3 py-1.5 text-[12px] font-medium text-[var(--color-body-text)] hover:bg-[var(--color-surface)] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {c.nextLabel}
+        </button>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const workspace = document.getElementById('catalog-workspace');
+  if (workspace) {
+    const searchInput = document.getElementById('catalog-search-input') as HTMLInputElement | null;
+    const packagingSelect = document.getElementById('catalog-packaging-select') as HTMLSelectElement | null;
+    const sortSelect = document.getElementById('catalog-sort-select') as HTMLSelectElement | null;
+    const categoryButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category-btn]'));
+    const viewButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view-option]'));
+    const chipsContainer = document.getElementById('active-filter-chips');
+    const countLabel = document.getElementById('catalog-results-count');
+    const cardView = document.getElementById('catalog-card-view');
+    const tableView = document.getElementById('catalog-table-view');
+    const tableBody = document.getElementById('catalog-table-body');
+    const mobileRowsContainer = document.getElementById('catalog-mobile-rows');
+    const emptyState = document.getElementById('catalog-empty-state');
+    const pendingState = document.getElementById('catalog-pending-page-state');
+    const paginationBar = document.getElementById('catalog-pagination-bar');
+    const pageInfo = document.getElementById('catalog-page-info');
+    const resetBtn = document.getElementById('catalog-reset-filters');
+    const backPage1Btn = document.getElementById('catalog-back-page-1');
+    const pageNumBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-page-num]'));
+    const prevBtn = document.querySelector<HTMLButtonElement>('[data-page-action="prev"]');
+    const nextBtn = document.querySelector<HTMLButtonElement>('[data-page-action="next"]');
+
+    const cardItems = Array.from(document.querySelectorAll<HTMLElement>('[data-product-item]'));
+    const tableRows = Array.from(document.querySelectorAll<HTMLElement>('[data-product-row]'));
+    const mobileRows = Array.from(document.querySelectorAll<HTMLElement>('[data-product-mobile-row]'));
+
+    const totalDemoItems = workspace.dataset.totalDemoItems || '18';
+    const summaryTemplate = workspace.dataset.summaryTemplate || 'Showing {shown} of {total} demo products';
+    const pageTemplate = workspace.dataset.pageTemplate || 'Page {page} of {totalPages} · {totalItems} total demo entries';
+
+    const params = new URLSearchParams(window.location.search);
+    const initialCategory = params.get('category') || 'all';
+    const validCategories = new Set(['all', 'catalysts', 'adsorbents', 'specialty']);
+
+    let state = {
+      query: '',
+      category: validCategories.has(initialCategory) ? initialCategory : 'all',
+      packaging: 'all',
+      sort: 'default',
+      view: 'card' as 'card' | 'table',
+      page: 1,
+    };
+
+    function sortElements(elements: HTMLElement[], container: HTMLElement | null) {
+      if (!container) return;
+      const sorted = [...elements].sort((a, b) => {
+        if (state.sort === 'name-asc') {
+          return (a.dataset.name || '').localeCompare(b.dataset.name || '');
+        }
+        if (state.sort === 'code-asc') {
+          return (a.dataset.code || '').localeCompare(b.dataset.code || '');
+        }
+        return Number(a.dataset.defaultOrder || 0) - Number(b.dataset.defaultOrder || 0);
+      });
+      sorted.forEach((el) => container.appendChild(el));
+    }
+
+    function matchesFilters(el: HTMLElement): boolean {
+      const cat = el.dataset.category || '';
+      const pkg = el.dataset.packaging || '';
+      const search = el.dataset.search || '';
+
+      if (state.category !== 'all' && cat !== state.category) return false;
+      if (state.packaging !== 'all' && !pkg.toLowerCase().includes(state.packaging.toLowerCase())) {
+        return false;
+      }
+      if (state.query.trim() !== '') {
+        const q = state.query.trim().toLowerCase();
+        if (!search.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderChips() {
+      if (!chipsContainer) return;
+      chipsContainer.innerHTML = '';
+      const chips: { label: string; clear: () => void }[] = [];
+
+      if (state.category !== 'all') {
+        const activeBtn = categoryButtons.find((b) => b.dataset.categoryBtn === state.category);
+        chips.push({
+          label: activeBtn?.textContent?.trim() || state.category,
+          clear: () => {
+            state.category = 'all';
+            state.page = 1;
+            render();
+          },
+        });
+      }
+      if (state.packaging !== 'all') {
+        chips.push({
+          label: state.packaging,
+          clear: () => {
+            state.packaging = 'all';
+            if (packagingSelect) packagingSelect.value = 'all';
+            state.page = 1;
+            render();
+          },
+        });
+      }
+      if (state.query.trim() !== '') {
+        chips.push({
+          label: `"${state.query.trim()}"`,
+          clear: () => {
+            state.query = '';
+            if (searchInput) searchInput.value = '';
+            state.page = 1;
+            render();
+          },
+        });
+      }
+
+      if (chips.length === 0) {
+        chipsContainer.classList.add('hidden');
+        chipsContainer.classList.remove('flex');
+        return;
+      }
+
+      chipsContainer.classList.remove('hidden');
+      chipsContainer.classList.add('flex');
+
+      chips.forEach((chip) => {
+        const span = document.createElement('span');
+        span.className =
+          'inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--color-corporate-blue-tint)] bg-[var(--color-info-bg)] px-2.5 py-1 text-[12px] font-medium text-[var(--color-accent-blue)]';
+        span.textContent = chip.label;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '×';
+        btn.className = 'w-4 h-4 rounded hover:bg-[var(--color-corporate-blue-tint)] cursor-pointer';
+        btn.setAttribute('aria-label', `Remove ${chip.label}`);
+        btn.addEventListener('click', chip.clear);
+
+        span.appendChild(btn);
+        chipsContainer.appendChild(span);
+      });
+    }
+
+    function render() {
+      // Category button styling
+      categoryButtons.forEach((btn) => {
+        const isActive = btn.dataset.categoryBtn === state.category;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.className = isActive
+          ? 'rounded-[4px] border px-3 py-1.5 text-[12px] leading-[16px] font-medium transition-colors cursor-pointer border-[var(--color-accent-blue)] bg-[var(--color-accent-blue)] text-white'
+          : 'rounded-[4px] border px-3 py-1.5 text-[12px] leading-[16px] font-medium transition-colors cursor-pointer border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-body-text)] hover:border-slate-300';
+      });
+
+      // View switcher styling
+      viewButtons.forEach((btn) => {
+        const isActive = btn.dataset.viewOption === state.view;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.className = isActive
+          ? 'rounded-[6px] px-3 py-1.5 text-[13px] leading-[18px] font-medium transition-colors cursor-pointer bg-[var(--color-primary)] text-white'
+          : 'rounded-[6px] px-3 py-1.5 text-[13px] leading-[18px] font-medium transition-colors cursor-pointer text-[var(--color-muted-text)] hover:text-[var(--color-primary)]';
+      });
+
+      // Sort items
+      sortElements(cardItems, cardView);
+      sortElements(tableRows, tableBody);
+      sortElements(mobileRows, mobileRowsContainer);
+
+      // Filter items
+      let visibleCount = 0;
+      cardItems.forEach((el) => {
+        const match = matchesFilters(el);
+        el.classList.toggle('hidden', !match);
+        if (match) visibleCount += 1;
+      });
+      tableRows.forEach((el) => {
+        el.classList.toggle('hidden', !matchesFilters(el));
+      });
+      mobileRows.forEach((el) => {
+        el.classList.toggle('hidden', !matchesFilters(el));
+      });
+
+      if (countLabel) {
+        countLabel.textContent = summaryTemplate
+          .replace('{shown}', String(visibleCount))
+          .replace('{total}', totalDemoItems);
+      }
+
+      renderChips();
+
+      const hasMatches = visibleCount > 0;
+      const isPage1 = state.page === 1;
+
+      if (!hasMatches) {
+        cardView?.classList.add('hidden');
+        tableView?.classList.add('hidden');
+        pendingState?.classList.add('hidden');
+        pendingState?.classList.remove('flex');
+        emptyState?.classList.remove('hidden');
+        emptyState?.classList.add('flex');
+        paginationBar?.classList.add('hidden');
+      } else if (!isPage1) {
+        cardView?.classList.add('hidden');
+        tableView?.classList.add('hidden');
+        emptyState?.classList.add('hidden');
+        emptyState?.classList.remove('flex');
+        pendingState?.classList.remove('hidden');
+        pendingState?.classList.add('flex');
+        paginationBar?.classList.remove('hidden');
+      } else {
+        emptyState?.classList.add('hidden');
+        emptyState?.classList.remove('flex');
+        pendingState?.classList.add('hidden');
+        pendingState?.classList.remove('flex');
+        paginationBar?.classList.remove('hidden');
+
+        if (state.view === 'card') {
+          cardView?.classList.remove('hidden');
+          tableView?.classList.add('hidden');
+          tableView?.classList.remove('flex');
+        } else {
+          cardView?.classList.add('hidden');
+          tableView?.classList.remove('hidden');
+          tableView?.classList.add('flex');
+        }
+      }
+
+      // Pagination state
+      pageNumBtns.forEach((btn) => {
+        const p = Number(btn.dataset.pageNum || 1);
+        const active = p === state.page;
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+        btn.className = active
+          ? 'min-w-[32px] h-[32px] rounded-[4px] border px-2 text-[12px] font-medium transition-colors cursor-pointer border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+          : 'min-w-[32px] h-[32px] rounded-[4px] border px-2 text-[12px] font-medium transition-colors cursor-pointer border-[var(--color-border)] bg-white text-[var(--color-body-text)] hover:bg-[var(--color-surface)]';
+      });
+      if (prevBtn) prevBtn.disabled = state.page <= 1;
+      if (nextBtn) nextBtn.disabled = state.page >= 3;
+      if (pageInfo) {
+        pageInfo.textContent = pageTemplate
+          .replace('{page}', String(state.page))
+          .replace('{totalPages}', '3')
+          .replace('{totalItems}', totalDemoItems);
+      }
+    }
+
+    searchInput?.addEventListener('input', () => {
+      state.query = searchInput.value;
+      state.page = 1;
+      render();
+    });
+
+    packagingSelect?.addEventListener('change', () => {
+      state.packaging = packagingSelect.value;
+      state.page = 1;
+      render();
+    });
+
+    sortSelect?.addEventListener('change', () => {
+      state.sort = sortSelect.value;
+      render();
+    });
+
+    categoryButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.category = btn.dataset.categoryBtn || 'all';
+        state.page = 1;
+        render();
+      });
+    });
+
+    viewButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.view = btn.dataset.viewOption === 'table' ? 'table' : 'card';
+        render();
+      });
+    });
+
+    function resetAll() {
+      state.query = '';
+      state.category = 'all';
+      state.packaging = 'all';
+      state.sort = 'default';
+      state.page = 1;
+      if (searchInput) searchInput.value = '';
+      if (packagingSelect) packagingSelect.value = 'all';
+      if (sortSelect) sortSelect.value = 'default';
+      render();
+    }
+
+    resetBtn?.addEventListener('click', resetAll);
+    backPage1Btn?.addEventListener('click', () => {
+      state.page = 1;
+      render();
+    });
+
+    pageNumBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.page = Number(btn.dataset.pageNum || 1);
+        render();
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      if (state.page > 1) {
+        state.page -= 1;
+        render();
+      }
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      if (state.page < 3) {
+        state.page += 1;
+        render();
+      }
+    });
+
+    render();
+  }
+</script>

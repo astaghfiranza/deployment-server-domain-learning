@@ -1,0 +1,39 @@
+---
+import type { Locale } from '../../../types/domain';
+import { getDictionary } from '../../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const vision = t.about.vision;
+---
+
+<section class="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-10 md:py-12">
+  <div class="container-arunika">
+    <div class="rounded-[8px] border border-[var(--color-border)] bg-white p-6 md:p-10 lg:px-12 flex flex-col md:flex-row items-center gap-6 md:gap-10">
+      <div class="w-full md:w-[340px] shrink-0 overflow-hidden rounded-[8px] border border-[var(--color-border)]">
+        <img
+          src="/images/hero-facility.jpg"
+          alt={vision.imageAlt}
+          class="w-full aspect-[4/3] md:h-[220px] md:aspect-auto object-cover"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <p class="text-[12px] leading-[16px] font-semibold tracking-[0.08em] text-[var(--color-accent-blue)]">
+          {vision.eyebrow}
+        </p>
+        <h2 class="type-h2 text-[var(--color-primary)]">
+          {vision.title}
+        </h2>
+        <p class="text-[14px] leading-[22px] text-[var(--color-body-text)]">
+          {vision.body}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

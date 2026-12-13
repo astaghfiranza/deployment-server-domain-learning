@@ -1,0 +1,24 @@
+---
+interface Props {
+  variant?: 'cas' | 'code' | 'formula';
+  class?: string;
+}
+
+const { variant = 'cas', class: className = '' } = Astro.props;
+
+const styles: Record<NonNullable<Props['variant']>, string> = {
+  cas: 'bg-[var(--color-surface)] text-[var(--color-primary)] border border-[var(--color-border)]',
+  code: 'bg-[var(--color-info-bg)] text-[var(--color-accent-blue)] border border-[var(--color-corporate-blue-tint)]',
+  formula: 'bg-[var(--color-surface-alt)] text-[var(--color-body-text)] border border-[var(--color-border)]',
+};
+---
+
+<span
+  class:list={[
+    'font-mono-tech inline-flex items-center rounded-[4px] px-2 py-0.5 text-[12px] leading-[16px] font-medium whitespace-nowrap',
+    styles[variant],
+    className,
+  ]}
+>
+  <slot />
+</span>

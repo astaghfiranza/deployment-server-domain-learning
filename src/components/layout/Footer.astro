@@ -1,0 +1,130 @@
+---
+import type { Locale } from '../../types/domain';
+import { companyConfig } from '../../config/company';
+import { getDictionary, localePath } from '../../i18n/utils';
+import BrandLogo from '../icons/BrandLogo.astro';
+
+interface Props {
+  locale: Locale;
+  variant?: 'full' | 'compact';
+}
+
+const { locale, variant = 'full' } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<footer class="w-full bg-[var(--color-primary)] text-slate-300 border-t border-slate-800">
+  {variant === 'full' ? (
+    <div class="container-arunika py-12 flex flex-col gap-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <BrandLogo variant="horizontal-white" />
+          <p class="text-[13px] leading-[20px] font-semibold text-white mt-1">
+            {companyConfig.companyName}
+          </p>
+          <p class="text-[13px] leading-[20px] text-slate-300 max-w-[320px]">
+            {t.footer.brandDesc}
+          </p>
+          <p class="text-[12px] leading-[18px] text-slate-400">
+            {companyConfig.companyAddress}
+          </p>
+        </div>
+
+        <div class="lg:col-span-2 flex flex-col gap-2.5">
+          <h2 class="text-[11px] leading-[16px] font-semibold tracking-[0.08em] text-slate-400">
+            {t.footer.navTitle}
+          </h2>
+          <ul class="flex flex-col gap-2 text-[13px] leading-[20px]">
+            <li>
+              <a href={localePath(locale, '/')} class="hover:text-white transition-colors">
+                {t.nav.home}
+              </a>
+            </li>
+            <li>
+              <a href={localePath(locale, '/products')} class="hover:text-white transition-colors">
+                {t.footer.navCatalog}
+              </a>
+            </li>
+            <li>
+              <a href={`${localePath(locale, '/')}#industries`} class="hover:text-white transition-colors">
+                {t.nav.industries}
+              </a>
+            </li>
+            <li>
+              <a href={localePath(locale, '/about')} class="hover:text-white transition-colors">
+                {t.nav.about}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 flex flex-col gap-2.5">
+          <h2 class="text-[11px] leading-[16px] font-semibold tracking-[0.08em] text-slate-400">
+            {t.footer.catTitle}
+          </h2>
+          <ul class="flex flex-col gap-2 text-[13px] leading-[20px]">
+            <li>
+              <a
+                href={`${localePath(locale, '/products')}?category=catalysts`}
+                class="hover:text-white transition-colors"
+              >
+                {t.footer.catCatalysts}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${localePath(locale, '/products')}?category=adsorbents`}
+                class="hover:text-white transition-colors"
+              >
+                {t.footer.catAdsorbents}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${localePath(locale, '/products')}?category=specialty`}
+                class="hover:text-white transition-colors"
+              >
+                {t.footer.catSpecialty}
+              </a>
+            </li>
+            <li>
+              <a href={`${localePath(locale, '/')}#technical-docs`} class="hover:text-white transition-colors">
+                {t.footer.catDocs}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 flex flex-col gap-2.5">
+          <h2 class="text-[11px] leading-[16px] font-semibold tracking-[0.08em] text-slate-400">
+            {t.footer.contactTitle}
+          </h2>
+          <ul class="flex flex-col gap-2 text-[13px] leading-[20px]">
+            <li>{t.footer.emailLabel}: {companyConfig.businessEmail}</li>
+            <li>{t.footer.whatsappLabel}: {companyConfig.whatsappDisplay}</li>
+            <li>{t.footer.hoursLabel}: {companyConfig.businessHours}</li>
+            <li>{t.footer.legalLabel}: {companyConfig.legalRegistration}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-800 pt-5 text-[12px] leading-[16px] text-slate-400">
+        <p>{t.footer.copyright}</p>
+        <p>{t.footer.legalLinks}</p>
+      </div>
+    </div>
+  ) : (
+    <div class="container-arunika py-6 flex flex-col gap-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <BrandLogo variant="horizontal-white" />
+        <p class="text-[12px] leading-[18px] text-slate-300">
+          {t.footer.whatsappLabel}: {companyConfig.whatsappDisplay} · {companyConfig.businessEmail} ·{' '}
+          {companyConfig.companyAddress}
+        </p>
+      </div>
+      <div class="border-t border-slate-800 pt-3 text-[12px] leading-[16px] text-slate-400">
+        {t.footer.compactCopy}
+      </div>
+    </div>
+  )}
+</footer>

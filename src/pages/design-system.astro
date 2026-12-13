@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDictionary } from '../i18n/utils';
+import Button from '../components/ui/Button.astro';
+import WhatsAppButton from '../components/ui/WhatsAppButton.astro';
+import Badge from '../components/ui/Badge.astro';
+import SpecTag from '../components/ui/SpecTag.astro';
+import Input from '../components/ui/Input.astro';
+import Checkbox from '../components/ui/Checkbox.astro';
+import SearchField from '../components/catalog/SearchField.astro';
+import ViewSwitcher from '../components/catalog/ViewSwitcher.astro';
+import FilterChip from '../components/catalog/FilterChip.astro';
+import Breadcrumb from '../components/catalog/Breadcrumb.astro';
+import Pagination from '../components/catalog/Pagination.astro';
+import DocumentCard from '../components/catalog/DocumentCard.astro';
+import ToastRFQ from '../components/feedback/ToastRFQ.astro';
+import EmptyState from '../components/feedback/EmptyState.astro';
+import LoadingSkeleton from '../components/feedback/LoadingSkeleton.astro';
+import BrandLogo from '../components/icons/BrandLogo.astro';
+import IndustrialIcon from '../components/icons/IndustrialIcon.astro';
+import type { IconName } from '../types/domain';
+
+const t = getDictionary('en');
+
+const swatches = [
+  { name: 'Primary', hex: '#0F172A', role: 'Header, footer, headings' },
+  { name: 'Corporate Blue', hex: '#0F4C81', role: 'Primary corporate CTA, links' },
+  { name: 'WhatsApp Green', hex: '#16A34A', role: 'Direct WhatsApp CTA' },
+  { name: 'Background', hex: '#FFFFFF', role: 'Main 60% white canvas' },
+  { name: 'Surface', hex: '#F8FAFC', role: 'Cards, alternate bands' },
+  { name: 'Border', hex: '#E2E8F0', role: '1px border-first rules' },
+  { name: 'Warning', hex: '#D97706', role: 'B3 Regulated / Hygroscopic' },
+  { name: 'Danger', hex: '#DC2626', role: 'Hazardous / Validation errors' },
+  { name: 'Success', hex: '#059669', role: 'Non-Hazardous / Completed' },
+];
+
+const iconNames: IconName[] = [
+  'flask',
+  'shield-check',
+  'truck',
+  'file-text',
+  'factory',
+  'droplet',
+  'package',
+  'globe',
+  'flame',
+  'check-circle',
+];
+---
+
+<BaseLayout title={t.pages.designSystemTitle} locale="en" activeNav="home">
+  <div class="container-arunika py-10 flex flex-col gap-12">
+    <header class="flex flex-col gap-2 border-b border-[var(--color-border)] pb-6">
+      <p class="text-[12px] font-semibold tracking-[0.08em] text-[var(--color-accent-blue)]">
+        PT ARUNIKA CHEMICAL TRADING — DESIGN SYSTEM VERIFICATION (DS-01–DS-05)
+      </p>
+      <h1 class="type-h1">Design Tokens, Typography &amp; Core UI Kit</h1>
+      <p class="text-[14px] text-[var(--color-muted-text)]">
+        Static Astro UI showcase verifying color ratio (60/30/&lt;10), Plus Jakarta Sans + JetBrains Mono, 4px spatial scale, and interactive component states.
+      </p>
+    </header>
+
+    <!-- DS-01 Colors -->
+    <section class="flex flex-col gap-4">
+      <h2 class="type-h2">DS-01 · Color Tokens</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        {swatches.map((s) => (
+          <div class="rounded-[8px] border border-[var(--color-border)] bg-white overflow-hidden">
+            <div class="h-16 border-b border-[var(--color-border)]" style={`background-color: ${s.hex};`}></div>
+            <div class="p-3 flex flex-col gap-0.5">
+              <span class="text-[13px] font-semibold text-[var(--color-primary)]">{s.name}</span>
+              <span class="font-mono-tech text-[12px] text-[var(--color-accent-blue)]">{s.hex}</span>
+              <span class="text-[11px] text-[var(--color-muted-text)]">{s.role}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- DS-02 Typography -->
+    <section class="flex flex-col gap-4">
+      <h2 class="type-h2">DS-02 · Typography Scale &amp; Technical Monospace</h2>
+      <div class="rounded-[8px] border border-[var(--color-border)] bg-white divide-y divide-[var(--color-border)]">
+        <div class="p-4 flex flex-col gap-1">
+          <span class="text-[12px] text-[var(--color-muted-text)]">Display / Hero · 44px / 52px SemiBold</span>
+          <p class="type-display">Industrial Catalysts &amp; Chemicals</p>
+        </div>
+        <div class="p-4 flex flex-col gap-1">
+          <span class="text-[12px] text-[var(--color-muted-text)]">H1 / Page Title · 32px / 40px SemiBold</span>
+          <p class="type-h1">Industrial Product Catalog &amp; Technical Datasheets</p>
+        </div>
+        <div class="p-4 flex flex-col gap-1">
+          <span class="text-[12px] text-[var(--color-muted-text)]">Mono / Technical Data · JetBrains Mono 12–13px</span>
+          <p class="font-mono-tech text-[13px] text-[var(--color-primary)]">
+            CAS 1344-28-1 | ARC-ADS-AL204 | Al2O3 | 101.96 g/mol | 3–5 mm | 320 m²/g
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DS-04 Buttons, Badges, Inputs, Checkbox, Icons -->
+    <section class="flex flex-col gap-6">
+      <h2 class="type-h2">DS-04 · Core UI Components &amp; States</h2>
+
+      <div class="rounded-[8px] border border-[var(--color-border)] bg-white p-6 flex flex-col gap-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <Button variant="primary">Request a Quote</Button>
+          <Button variant="primary" disabled>Disabled</Button>
+          <Button variant="secondary">Explore Products</Button>
+          <Button variant="outline">View Details</Button>
+          <Button variant="ghost">Clear Filters</Button>
+          <Button variant="link" href="/products">Learn More →</Button>
+          <WhatsAppButton label="Contact via WhatsApp" variant="primary" />
+          <WhatsAppButton label="Request Quote via WhatsApp" variant="corporate" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[var(--color-border)]">
+          <Badge tone="success">Non-Hazardous (Demo)</Badge>
+          <Badge tone="warning">B3 / Regulated (Demo)</Badge>
+          <Badge tone="warning">Hygroscopic</Badge>
+          <Badge tone="danger">Hazardous (Demo)</Badge>
+          <Badge tone="category">Catalysts</Badge>
+          <SpecTag variant="cas">CAS 1344-28-1</SpecTag>
+          <SpecTag variant="code">ARC-ADS-AL204</SpecTag>
+          <SpecTag variant="formula">Al2O3 · 4x8 mesh</SpecTag>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-2 border-t border-[var(--color-border)]">
+          <Input id="in-default" label="Default Input" placeholder="e.g. Activated Alumina" />
+          <Input id="in-focus" label="Focus State" value="1344-28-1" state="focus" monospace />
+          <Input
+            id="in-error"
+            label="Error State"
+            value="invalid-email@"
+            state="error"
+            required
+            helperText="Enter a valid corporate email address"
+          />
+          <Input id="in-disabled" label="Disabled State" value="Read-only CAS field" state="disabled" />
+          <Input
+            id="in-success"
+            label="Success State"
+            value="procurement@company.co.id"
+            state="success"
+            helperText="Verified format"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 pt-2 border-t border-[var(--color-border)]">
+          <Checkbox id="cb-1" label="Unchecked Default" />
+          <Checkbox id="cb-2" label="Checked Default" checked />
+          <Checkbox id="cb-3" label="Disabled Option" disabled />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[var(--color-border)]">
+          <div class="flex items-center gap-6">
+            <BrandLogo variant="mark" />
+            <BrandLogo variant="horizontal" />
+            <div class="rounded-[8px] bg-[var(--color-primary)] px-4 py-2">
+              <BrandLogo variant="horizontal-white" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            {iconNames.map((icon) => (
+              <span
+                title={icon}
+                class="inline-flex items-center justify-center w-9 h-9 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-surface)]"
+              >
+                <IndustrialIcon name={icon} />
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DS-05 Composite & Feedback States -->
+    <section class="flex flex-col gap-6">
+      <h2 class="type-h2">DS-05 · Composite Controls &amp; Feedback States</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-[8px] border border-[var(--color-border)] bg-white p-6 flex flex-col gap-4">
+          <SearchField />
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <ViewSwitcher activeView="card" />
+            <div class="flex items-center gap-2">
+              <FilterChip label="Category: Adsorbents" />
+              <FilterChip label="Gas Purification" />
+            </div>
+          </div>
+          <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Products', href: '/products' }, { label: 'Adsorbents' }]} />
+          <Pagination currentPage={1} totalPages={3} />
+        </div>
+
+        <div class="rounded-[8px] border border-[var(--color-border)] bg-white p-6 flex flex-col gap-4">
+          <DocumentCard
+            docType="TDS · PDF"
+            title="Activated Alumina 3-5 mm — Technical Data Sheet"
+            meta="[REV_PLACEHOLDER] · [FILE_SIZE] · EN"
+          />
+          <ToastRFQ message="Added Molecular Sieve 13X to your RFQ list (2 items total)." />
+          <LoadingSkeleton />
+          <EmptyState
+            title="No Chemical Matches Found"
+            description='No chemical products matched CAS "9999-00-0" with current packaging filters. Reset active facets or request custom sourcing.'
+          />
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

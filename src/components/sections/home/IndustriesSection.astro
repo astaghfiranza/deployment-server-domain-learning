@@ -1,0 +1,49 @@
+---
+import type { Locale } from '../../../types/domain';
+import { industrySectors } from '../../../data/company';
+import { getDictionary } from '../../../i18n/utils';
+import IndustrialIcon from '../../icons/IndustrialIcon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const section = t.home.industries;
+---
+
+<section
+  id="industries"
+  class="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-14 md:py-16 scroll-mt-[72px]"
+>
+  <div class="container-arunika flex flex-col gap-8">
+    <div class="flex flex-col gap-1.5">
+      <p class="text-[12px] leading-[16px] font-semibold tracking-[0.08em] text-[var(--color-accent-blue)]">
+        {section.eyebrow}
+      </p>
+      <h2 class="type-h2 text-[var(--color-primary)]">{section.title}</h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      {industrySectors.map((sector) => (
+        <article class="rounded-[8px] border border-[var(--color-border)] bg-white p-5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono-tech text-[11px] leading-[16px] font-medium text-[var(--color-muted-text)]">
+              {sector.index} / {section.sectorSuffix}
+            </span>
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-[6px] bg-[var(--color-info-bg)]">
+              <IndustrialIcon name={sector.icon} size={18} />
+            </span>
+          </div>
+          <h3 class="text-[16px] leading-[22px] font-semibold text-[var(--color-primary)]">
+            {sector.title[locale]}
+          </h3>
+          <p class="text-[13px] leading-[20px] text-[var(--color-body-text)]">
+            {sector.description[locale]}
+          </p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

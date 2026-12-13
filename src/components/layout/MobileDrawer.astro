@@ -1,0 +1,161 @@
+---
+import type { Locale } from '../../types/domain';
+import { getDictionary, localePath, switchLocalePath } from '../../i18n/utils';
+import WhatsAppButton from '../ui/WhatsAppButton.astro';
+
+interface Props {
+  locale: Locale;
+  activeNav?: 'home' | 'products' | 'industries' | 'about';
+  currentPath: string;
+}
+
+const { locale, activeNav = 'home', currentPath } = Astro.props;
+const t = getDictionary(locale);
+
+const drawerItems = [
+  { key: 'home' as const, label: t.nav.home, href: localePath(locale, '/') },
+  {
+    key: 'products' as const,
+    label: t.nav.productsCatalog,
+    href: localePath(locale, '/products'),
+  },
+  {
+    key: 'industries' as const,
+    label: t.nav.industries,
+    href: `${localePath(locale, '/')}#industries`,
+  },
+  { key: 'about' as const, label: t.nav.about, href: localePath(locale, '/about') },
+];
+
+const enHref = switchLocalePath(currentPath, 'en');
+const idHref = switchLocalePath(currentPath, 'id');
+---
+
+<div
+  id="mobile-nav-backdrop"
+  class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
+  aria-hidden="true"
+></div>
+
+<aside
+  id="mobile-nav-drawer"
+  aria-label={t.nav.drawerTitle}
+  aria-hidden="true"
+  class="fixed top-0 right-0 z-50 hidden h-full w-full max-w-[375px] flex-col justify-between border-l border-[var(--color-border)] bg-white shadow-overlay lg:hidden"
+>
+  <div class="flex flex-col">
+    <div class="flex h-[68px] items-center justify-between border-b border-[var(--color-border)] px-4">
+      <span class="font-mono-tech text-[13px] font-semibold tracking-[0.06em] text-[var(--color-primary)]">
+        {t.nav.drawerTitle}
+      </span>
+      <button
+        type="button"
+        id="mobile-menu-close"
+        aria-label={t.nav.closeMenuAria}
+        class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-[8px] border border-[var(--color-border)] bg-white text-[20px] leading-none text-[var(--color-primary)] hover:bg-[var(--color-surface)] cursor-pointer"
+      >
+        ×
+      </button>
+    </div>
+
+    <nav aria-label="Mobile Navigation" class="flex flex-col divide-y divide-[var(--color-border)] px-4 py-2">
+      {drawerItems.map((item) => {
+        const isActive = item.key === activeNav;
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            data-drawer-link
+            class:list={[
+              'flex items-center justify-between min-h-[48px] py-3 text-[15px] leading-[22px] font-medium transition-colors',
+              isActive
+                ? 'text-[var(--color-accent-blue)] font-semibold'
+                : 'text-[var(--color-primary)] hover:text-[var(--color-accent-blue)]',
+            ]}
+          >
+            <span>{item.label}</span>
+            {isActive && (
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-accent-blue)]">
+                Active
+              </span>
+            )}
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+
+  <div class="flex flex-col gap-3 border-t border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+    <div class="flex items-center justify-between text-[13px] leading-[18px]">
+      <span class="font-medium text-[var(--color-muted-text)]">{t.nav.languageLabel}</span>
+      <div class="inline-flex items-center gap-2 font-medium">
+        <a
+          href={enHref}
+          class:list={[
+            'px-2 py-1 rounded-[4px]',
+            locale === 'en'
+              ? 'bg-[var(--color-info-bg)] text-[var(--color-accent-blue)] font-semibold'
+              : 'text-[var(--color-body-text)]',
+          ]}
+        >
+          EN {locale === 'en' ? '(Active)' : ''}
+        </a>
+        <span class="text-slate-300">|</span>
+        <a
+          href={idHref}
+          class:list={[
+            'px-2 py-1 rounded-[4px]',
+            locale === 'id'
+              ? 'bg-[var(--color-info-bg)] text-[var(--color-accent-blue)] font-semibold'
+              : 'text-[var(--color-body-text)]',
+          ]}
+        >
+          ID {locale === 'id' ? '(Active)' : ''}
+        </a>
+      </div>
+    </div>
+
+    <WhatsAppButton label={t.nav.contactWa} variant="primary" fullWidth />
+  </div>
+</aside>
+
+<script>
+  const openBtn = document.getElementById('mobile-menu-open');
+  const closeBtn = document.getElementById('mobile-menu-close');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const backdrop = document.getElementById('mobile-nav-backdrop');
+  const drawerLinks = document.querySelectorAll('[data-drawer-link]');
+
+  function openDrawer() {
+    if (!drawer || !backdrop || !openBtn) return;
+    drawer.classList.remove('hidden');
+    drawer.classList.add('flex');
+    backdrop.classList.remove('hidden');
+    drawer.setAttribute('aria-hidden', 'false');
+    openBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+  }
+
+  function closeDrawer() {
+    if (!drawer || !backdrop || !openBtn) return;
+    drawer.classList.add('hidden');
+    drawer.classList.remove('flex');
+    backdrop.classList.add('hidden');
+    drawer.setAttribute('aria-hidden', 'true');
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    openBtn.focus();
+  }
+
+  openBtn?.addEventListener('click', openDrawer);
+  closeBtn?.addEventListener('click', closeDrawer);
+  backdrop?.addEventListener('click', closeDrawer);
+  drawerLinks.forEach((el) => el.addEventListener('click', closeDrawer));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
+      closeDrawer();
+    }
+  });
+</script>

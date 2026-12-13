@@ -1,0 +1,27 @@
+---
+interface Props {
+  label: string;
+  removable?: boolean;
+  class?: string;
+}
+
+const { label, removable = true, class: className = '' } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--color-corporate-blue-tint)] bg-[var(--color-info-bg)] px-2.5 py-1 text-[12px] leading-[16px] font-medium text-[var(--color-accent-blue)]',
+    className,
+  ]}
+>
+  <span>{label}</span>
+  {removable && (
+    <button
+      type="button"
+      aria-label={`Remove ${label} filter`}
+      class="inline-flex items-center justify-center w-4 h-4 rounded hover:bg-[var(--color-corporate-blue-tint)] cursor-pointer"
+    >
+      ×
+    </button>
+  )}
+</span>

@@ -1,0 +1,85 @@
+---
+import { companyConfig } from '../../config/company';
+
+interface Props {
+  variant?: 'mark' | 'horizontal' | 'horizontal-white';
+  class?: string;
+}
+
+const { variant = 'horizontal', class: className = '' } = Astro.props;
+const isWhite = variant === 'horizontal-white';
+---
+
+{variant === 'mark' ? (
+  <svg
+    width="28"
+    height="28"
+    viewBox="0 0 28 28"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    class={className}
+    aria-hidden="true"
+  >
+    <path
+      d="M 13.99 2.00 L 24.38 8.00 L 24.38 20.00 L 13.99 26.00 L 3.60 20.00 L 3.60 8.00 L 13.99 2.00 Z"
+      fill="#EFF6FF"
+      stroke="#0F4C81"
+      stroke-width="2.2"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 8.50 18.00 L 14.00 8.50 L 19.50 18.00"
+      stroke="#0F4C81"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle cx="14" cy="18" r="3" fill="#22C55E" />
+  </svg>
+) : (
+  <span class:list={['inline-flex items-center gap-2.5 select-none', className]}>
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 28 28"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      class="shrink-0"
+    >
+      <path
+        d="M 13.99 2.00 L 24.38 8.00 L 24.38 20.00 L 13.99 26.00 L 3.60 20.00 L 3.60 8.00 L 13.99 2.00 Z"
+        fill={isWhite ? 'rgba(239, 246, 255, 0.14)' : '#EFF6FF'}
+        stroke={isWhite ? '#FFFFFF' : '#0F4C81'}
+        stroke-width="2.2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M 8.50 18.00 L 14.00 8.50 L 19.50 18.00"
+        stroke={isWhite ? '#FFFFFF' : '#0F4C81'}
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle cx="14" cy="18" r="3" fill="#22C55E" />
+    </svg>
+    <span class="flex flex-col leading-none">
+      <span
+        class:list={[
+          'text-[15px] font-bold tracking-[0.04em]',
+          isWhite ? 'text-white' : 'text-[var(--color-primary)]',
+        ]}
+      >
+        {companyConfig.brandShort}
+      </span>
+      <span
+        class:list={[
+          'text-[9px] font-semibold tracking-[0.14em] mt-0.5',
+          isWhite ? 'text-slate-300' : 'text-[var(--color-accent-blue)]',
+        ]}
+      >
+        {companyConfig.brandSub}
+      </span>
+    </span>
+  </span>
+)}

@@ -1,0 +1,41 @@
+---
+import type { Locale } from '../../types/domain';
+import { getDictionary } from '../../i18n/utils';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroSection from '../sections/home/HeroSection.astro';
+import CategoriesSection from '../sections/home/CategoriesSection.astro';
+import IndustriesSection from '../sections/home/IndustriesSection.astro';
+import WhyArunikaSection from '../sections/home/WhyArunikaSection.astro';
+import TechnicalDocsSection from '../sections/home/TechnicalDocsSection.astro';
+import ConversionCTABand from '../sections/ConversionCTABand.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const cta = t.home.cta;
+---
+
+<BaseLayout
+  title={t.pages.homeTitle}
+  description={t.pages.homeDesc}
+  locale={locale}
+  activeNav="home"
+  footerVariant="full"
+>
+  <HeroSection locale={locale} />
+  <CategoriesSection locale={locale} />
+  <IndustriesSection locale={locale} />
+  <WhyArunikaSection locale={locale} />
+  <TechnicalDocsSection locale={locale} />
+  <ConversionCTABand
+    locale={locale}
+    eyebrow={cta.eyebrow}
+    title={cta.title}
+    body={cta.body}
+    whatsappLabel={cta.whatsappLabel}
+    catalogLabel={cta.catalogLabel}
+  />
+</BaseLayout>

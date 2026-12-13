@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductDetailShell from '../../components/catalog/ProductDetailShell.astro';
+import { demoProducts } from '../../data/products';
+import { getDictionary } from '../../i18n/utils';
+import type { Product } from '../../types/domain';
+
+export function getStaticPaths() {
+  return demoProducts.map((product) => ({
+    params: { code: product.code },
+    props: { product },
+  }));
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const t = getDictionary('en');
+---
+
+<BaseLayout
+  title={`${product.name.en} (${product.code}) — ${t.pages.detailTitleSuffix}`}
+  description={product.summary.en}
+  locale="en"
+  activeNav="products"
+  footerVariant="compact"
+>
+  <ProductDetailShell locale="en" product={product} />
+</BaseLayout>

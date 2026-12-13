@@ -1,0 +1,55 @@
+---
+interface Props {
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'link';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  class?: string;
+  id?: string;
+  ariaLabel?: string;
+}
+
+const {
+  variant = 'primary',
+  href,
+  type = 'button',
+  disabled = false,
+  class: className = '',
+  id,
+  ariaLabel,
+} = Astro.props;
+
+const baseStyles =
+  'inline-flex items-center justify-center gap-2 text-[14px] leading-[20px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-blue)] cursor-pointer select-none';
+
+const variantStyles: Record<NonNullable<Props['variant']>, string> = {
+  primary:
+    'rounded-[8px] px-5 py-2.5 bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed',
+  secondary:
+    'rounded-[8px] px-5 py-2.5 bg-[var(--color-accent-blue)] text-white hover:bg-[var(--color-blue-hover)] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed',
+  outline:
+    'rounded-[8px] px-5 py-2.5 bg-white text-[var(--color-primary)] border border-[var(--color-border)] hover:bg-[var(--color-surface)] hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed',
+  ghost:
+    'rounded-[8px] px-4 py-2 bg-transparent text-[var(--color-body-text)] hover:bg-[var(--color-surface-alt)] disabled:opacity-50 disabled:cursor-not-allowed',
+  link:
+    'rounded-[4px] px-1 py-1.5 text-[var(--color-accent-blue)] hover:text-[var(--color-blue-hover)] hover:underline underline-offset-4',
+};
+
+const classes = [baseStyles, variantStyles[variant], className];
+---
+
+{href && !disabled ? (
+  <a href={href} id={id} aria-label={ariaLabel} class:list={classes}>
+    <slot />
+  </a>
+) : (
+  <button
+    type={type}
+    id={id}
+    disabled={disabled}
+    aria-label={ariaLabel}
+    class:list={classes}
+  >
+    <slot />
+  </button>
+)}

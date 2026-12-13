@@ -1,0 +1,36 @@
+---
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  class?: string;
+}
+
+const { items, class: className = '' } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class:list={['flex flex-wrap items-center gap-2 text-[12px] leading-[16px]', className]}>
+  {items.map((item, idx) => {
+    const isLast = idx === items.length - 1;
+    return (
+      <>
+        {item.href && !isLast ? (
+          <a
+            href={item.href}
+            class="font-medium text-[var(--color-muted-text)] hover:text-[var(--color-accent-blue)] transition-colors"
+          >
+            {item.label}
+          </a>
+        ) : (
+          <span class:list={[isLast ? 'font-medium text-[var(--color-primary)]' : 'text-[var(--color-muted-text)]']}>
+            {item.label}
+          </span>
+        )}
+        {!isLast && <span class="text-slate-300" aria-hidden="true">/</span>}
+      </>
+    );
+  })}
+</nav>
